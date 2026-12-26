@@ -1,0 +1,20 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build IPA
+        run: |
+          APP=Payload/LocationTest.app
+          mkdir -p "$APP"
+          cp Info.plist "$APP/"
+          xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.0 \
+            -parse-as-library App.swift -o "$APP/LocationTest"
+          codesign -s - "$APP"
+          zip -r LocationTest.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LocationTest
+          path: LocationTest.ipa
